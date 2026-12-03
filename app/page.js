@@ -1,69 +1,105 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { getCollections, getProducts } from './_lib/shopify';
+import SectionError from './components/SectionError';
 
-export default function Home() {
+export default async function HomePage() {
+  const [collectionsResult, productsResult] = await Promise.allSettled([
+    getCollections(),
+    getProducts(),
+  ]);
+
+  const collections =
+    collectionsResult.status === 'fulfilled' ? collectionsResult.value : [];
+
+  const products =
+    productsResult.status === 'fulfilled' ? productsResult.value : [];
+
+  const collectionsError =
+    collectionsResult.status === 'rejected'
+      ? 'Could not load collections. Please try again'
+      : '';
+
+  const productsError =
+    productsResult.status === 'rejected'
+      ? 'Could not load products. Please try again'
+      : '';
+
+  const displayCollections = collections.filter(
+    (collection) => collection.handle !== 'frongpage',
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen max-w-7xl mx-auto px-8 py-12">
+      <h2 className="text-3xl font-bold mb-8">Explore Collections</h2>
+      {collectionsError && <SectionError message={collectionsError} />}
+      {collectionsResult.status === 'fulfilled' &&
+        displayCollections.length === 0 && (
+          <p className="text-gray-500 mb-4">
+            No collections available right now.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        )}
+      <div>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {displayCollections.map((collection) => (
+            <li key={collection.handle}>
+              <Link
+                href={`/collections/${collection.handle}`}
+                className="group block p-4 bg-white border border-gray-200 rounded-xl text-lg font-semibold text-gray-900 no-underline shadow-sm hover:shadow-xl transition duration-300 ease-in-out hover:-translate-y-2 cursor-pointer hover:border-gray-500 hover:bg-gray-50 hover:scale-[1.02] overflow-hidden"
+              >
+                <img
+                  className="w-full h-48 rounded-lg object-cover transition-transform duration-500 group-hover:scale-105"
+                  src={collection.image?.url}
+                  alt={collection.image?.altText || collection.title}
+                />
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold tracking-tight text-gray-900 transition-colors group-hover:text-gray-600">
+                    {collection.title}
+                  </h2>
+
+                  <span
+                    aria-hidden="true"
+                    className="text-xl text-gray-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-gray-900"
+                  >
+                    →
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <h2 className="text-3xl font-bold my-8 ">Our Products</h2>
+      {productsError && <SectionError message={productsError} />}
+      {productsResult.status === 'fulfilled' && products.length === 0 && (
+        <p className="text-gray-500 mb-4">No products available right now.</p>
+      )}
+      <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {products.map((product) => (
+          <li key={product.handle}>
+            <Link
+              href={`/products/${product.handle}`}
+              className="block p-4 bg-white border border-gray-200 rounded-xl text-lg font-semibold text-gray-900 no-underline shadow-sm hover:shadow-xl transition duration-300 ease-in-out hover:-translate-y-2 cursor-pointer hover:border-gray-500 hover:bg-gray-50 hover:scale-[1.02] overflow-hidden group"
+            >
+              <img
+                src={product.featuredImage?.url}
+                alt={product.featuredImage?.altText || product.title}
+                className="w-full h-56 object-cover rounded-lg mb-4 transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="font-semibold text-base mt-2">
+                {product.title}
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <span className="text-lg font-bold">
+                  {product.priceRange.minVariantPrice.amount}
+                </span>
+                <span className="text-sm text-gray-500">
+                  {product.priceRange.minVariantPrice.currencyCode}
+                </span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }
