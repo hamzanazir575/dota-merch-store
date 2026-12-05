@@ -2,6 +2,13 @@ import { getCollectionByHandle } from '@/app/_lib/shopify';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+function formatPrice(amount, currencyCode) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currencyCode,
+  }).format(Number(amount));
+}
+
 export default async function CollectionPage({ params }) {
   const { handle } = await params;
 
@@ -59,14 +66,12 @@ export default async function CollectionPage({ params }) {
                 <h2 className="mt-4 text-base font-semibold tracking-tight text-gray-900 transition-colors group-hover:text-gray-600">
                   {product.title}
                 </h2>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <p className="text-lg font-bold text-gray-900">
-                    {product.priceRange.minVariantPrice.amount}
-                  </p>
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                    {product.priceRange.minVariantPrice.currencyCode}
-                  </p>
-                </div>
+                <p className="mt-2 text-lg font-bold text-gray-900">
+                  {formatPrice(
+                    product.priceRange.minVariantPrice.amount,
+                    product.priceRange.minVariantPrice.currencyCode,
+                  )}
+                </p>
               </Link>
             </li>
           ))}
