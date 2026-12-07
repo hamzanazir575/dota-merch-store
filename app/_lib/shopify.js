@@ -152,6 +152,21 @@ title
 handle
 description
 availableForSale
+variants(first: 100) {
+nodes {
+id
+title
+availableForSale
+selectedOptions {
+name
+value
+}
+price {
+amount
+currencyCode
+}
+}
+}
 featuredImage{
 url
 altText
@@ -166,7 +181,14 @@ currencyCode
 }
 `;
   const data = await shopifyFetch(query, { handle });
-  return data.product;
+  const product = data.product;
+  if (product === null) {
+    return null;
+  }
+  if (!product || typeof product !== 'object' || Array.isArray(product)) {
+    throw new Error('Invalid product response from Shopify');
+  }
+  return product;
 }
 
 export async function getProducts() {
