@@ -26,6 +26,46 @@ export async function shopifyFetch(query, variables = {}) {
   return data;
 }
 
+export async function createCart(variantId, quantity = 1) {
+  const mutation = `
+  mutation cartCreate($input: CartInput!) {
+  cartCreate(input: $input) {
+    cart {
+      id
+      checkoutUrl
+      totalQuantity
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+  `;
+  const data = await shopifyFetch(mutation, {
+    input: {
+      lines: [
+        {
+          merchandiseId: variantId,
+          quantity,
+        },
+      ],
+    },
+  });
+
+  const { cart, userErrors } = data.cartCreate;
+
+  if (userErrors.length > 0) {
+    throw new Error(userErrors.map((error) => error.message).join(', '));
+  }
+
+  if (!cart) {
+    throw new Error('Shopify did not return a cart');
+  }
+
+  return cart;
+}
+
 export async function getCollections() {
   const query = `
     {

@@ -12,8 +12,6 @@ export default async function ProductPage({ params }) {
     notFound();
   }
 
-  console.log(JSON.stringify(product.variants.nodes, null, 2));
-
   return (
     <main className="w-full max-w-7xl mx-auto flex flex-col md:flex-row gap-8 p-8">
       <div className="w-full md:w-1/2 bg-gray-100 rounded-2xl p-6  transition duration-300 ease-in-out hover:-translate-y-2 hover:shadow-xl cursor-pointer">
