@@ -66,6 +66,62 @@ export async function createCart(variantId, quantity = 1) {
   return cart;
 }
 
+export async function addToExistingCart(cartId, variantId, quantity = 1) {
+  const mutation = `
+  mutation cartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+    cartLinesAdd(cartId: $cartId, lines: $lines) {
+      cart {
+        id
+        checkoutUrl
+        totalQuantity
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+  const data = await shopifyFetch(mutation, {
+    cartId,
+    lines: [
+      {
+        merchandiseId: variantId,
+        quantity,
+      },
+    ],
+  });
+
+  const { cart, userErrors } = data.cartLinesAdd;
+
+  if (userErrors.length > 0) {
+    throw new Error(userErrors.map((error) => error.message).join(', '));
+  }
+
+  if (!cart) {
+    throw new Error('Shopify did not return updated cart');
+  }
+
+  return cart;
+}
+
+export async function getCartById(cartId) {
+  const query = `
+  query getCart($cartId: ID!) {
+  cart(id: $cartId) {
+    id
+    checkoutUrl
+    totalQuantity
+  }
+}
+  `;
+
+  const data = await shopifyFetch(query, { cartId });
+
+  return data.cart;
+}
+
 export async function getCollections() {
   const query = `
     {
