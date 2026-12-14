@@ -108,13 +108,53 @@ export async function addToExistingCart(cartId, variantId, quantity = 1) {
 
 export async function getCartById(cartId) {
   const query = `
-  query getCart($cartId: ID!) {
-  cart(id: $cartId) {
-    id
-    checkoutUrl
-    totalQuantity
-  }
-}
+    query getCart($cartId: ID!) {
+      cart(id: $cartId) {
+        id
+        checkoutUrl
+        totalQuantity
+
+        lines(first: 100) {
+          nodes {
+            id
+            quantity
+            merchandise {
+              ... on ProductVariant {
+                id
+                title
+                selectedOptions {
+                  name
+                  value
+                }
+                price {
+                  amount
+                  currencyCode
+                }
+                product {
+                  title
+                  handle
+                  featuredImage {
+                    url
+                    altText
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        cost {
+          subtotalAmount {
+            amount
+            currencyCode
+          }
+          totalAmount {
+            amount
+            currencyCode
+          }
+        }
+      }
+    }
   `;
 
   const data = await shopifyFetch(query, { cartId });

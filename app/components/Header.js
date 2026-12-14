@@ -64,6 +64,12 @@ export default function Header() {
           >
             Products
           </Link>
+          <Link
+            href={`/cart`}
+            className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-all duration-300 ease-in-out hover:-translate-y-1"
+          >
+            Cart
+          </Link>
         </div>
 
         <div
