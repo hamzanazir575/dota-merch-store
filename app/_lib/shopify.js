@@ -162,6 +162,38 @@ export async function getCartById(cartId) {
   return data.cart;
 }
 
+export async function removeCartLine(cartId, lineId) {
+  const mutation = `
+    mutation cartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+      cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
+        cart {
+          id
+          checkoutUrl
+          totalQuantity
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }
+  `;
+
+  const data = await shopifyFetch(mutation, { cartId, lineIds: [lineId] });
+
+  const { cart, userErrors } = data.cartLinesRemove;
+
+  if (userErrors.length > 0) {
+    throw new Error(userErrors.map((error) => error.message).join(', '));
+  }
+
+  if (!cart) {
+    throw new Error('Shopify did not return updated cart');
+  }
+
+  return cart;
+}
+
 export async function getCollections() {
   const query = `
     {

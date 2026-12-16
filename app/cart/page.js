@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { getCartById } from '../_lib/shopify';
-import Link from 'next/link';
+import Price from '../components/Price';
 
 export default async function CartPage() {
   const cookieStore = await cookies();
@@ -24,15 +24,54 @@ export default async function CartPage() {
           </p>
           <ul>
             {cart.lines.nodes.map((line) => {
+              const lineSubtotal =
+                Number(line.merchandise.price.amount) * line.quantity;
               return (
                 <li key={line.id}>
+                  {line.merchandise.product.featuredImage?.url ? (
+                    <img
+                      src={line.merchandise.product.featuredImage.url}
+                      alt={
+                        line.merchandise.product.featuredImage.altText ||
+                        line.merchandise.product.title
+                      }
+                      className="w-20 h-20 rounded-xl object-cover"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 flex items-center justify-center bg-gray-200 rounded-xl">
+                      <p className="text-gray-500">Image unavailable</p>
+                    </div>
+                  )}
                   <h2>{line.merchandise.product.title}</h2>
                   <p>Size: {line.merchandise.title}</p>
                   <p>Quantity: {line.quantity}</p>
+                  <p className="text-sm text-gray-500">Unit price</p>
+                  <Price
+                    amount={line.merchandise.price.amount}
+                    currencyCode={line.merchandise.price.currencyCode}
+                    className="text-sm font-semibold text-gray-900"
+                  />
+                  <p>Line subtotal</p>
+                  <Price
+                    amount={lineSubtotal}
+                    currencyCode={line.merchandise.price.currencyCode}
+                    className="text-sm font-semibold text-gray-900"
+                  />
                 </li>
               );
             })}
           </ul>
+          <Price
+            amount={cart.cost.subtotalAmount.amount}
+            currencyCode={cart.cost.subtotalAmount.currencyCode}
+            className="text-sm font-semibold text-gray-900"
+          />
+          <a
+            href={cart.checkoutUrl}
+            className="mt-6 inline-block rounded-lg bg-gray-900 px-6 py-3 font-semibold text-white transition-colors hover:bg-gray-700"
+          >
+            Proceed to Checkout
+          </a>
         </div>
       )}
     </main>
