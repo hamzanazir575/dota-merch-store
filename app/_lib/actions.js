@@ -1,7 +1,13 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { addToExistingCart, createCart, getCartById } from './shopify';
+import {
+  addToExistingCart,
+  createCart,
+  getCartById,
+  removeCartLine,
+} from './shopify';
+import { revalidatePath } from 'next/cache';
 
 export async function addToCartAction(variantId, quantity = 1) {
   if (
@@ -39,5 +45,18 @@ export async function addToCartAction(variantId, quantity = 1) {
     maxAge: 60 * 60 * 24 * 7,
   });
 
+  return cart;
+}
+
+export async function removeCartLineAction(lineId) {
+  const cookieStore = await cookies();
+  const cartId = cookieStore.get('shopify_cart_id')?.value;
+
+  if (!cartId) {
+    throw new Error('No cart found');
+  }
+
+  const cart = await removeCartLine(cartId, lineId);
+  revalidatePath('/cart');
   return cart;
 }
