@@ -16,7 +16,7 @@ export default async function CartPage() {
         Your Shopping Cart
       </h1>
 
-      {!cart ? (
+      {!cart || cart.lines.nodes.length === 0 ? (
         <p className="mt-8 text-gray-500">Your cart is empty.</p>
       ) : (
         <div className="mt-8">

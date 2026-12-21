@@ -194,6 +194,46 @@ export async function removeCartLine(cartId, lineId) {
   return cart;
 }
 
+export async function updateCartLine(cartId, lineId, quantity) {
+  const mutation = `
+mutation cartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+  cartLinesUpdate(cartId: $cartId, lines: $lines) {
+    cart{
+    id
+    checkoutUrl
+    totalQuantity
+    }
+    userErrors {
+    field 
+    message
+    }
+  }
+}
+`;
+
+  const data = await shopifyFetch(mutation, {
+    cartId,
+    lines: [
+      {
+        id: lineId,
+        quantity,
+      },
+    ],
+  });
+
+  const { cart, userErrors } = data.cartLinesUpdate;
+
+  if (userErrors.length > 0) {
+    throw new Error(userErrors.map((error) => error.message).join(', '));
+  }
+
+  if (!cart) {
+    throw new Error('Shopify did not return updated cart');
+  }
+
+  return cart;
+}
+
 export async function getCollections() {
   const query = `
     {
