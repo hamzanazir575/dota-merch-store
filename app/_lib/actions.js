@@ -6,6 +6,7 @@ import {
   createCart,
   getCartById,
   removeCartLine,
+  updateCartLine,
 } from './shopify';
 import { revalidatePath } from 'next/cache';
 
@@ -57,6 +58,25 @@ export async function removeCartLineAction(lineId) {
   }
 
   const cart = await removeCartLine(cartId, lineId);
+  revalidatePath('/cart');
+  return cart;
+}
+
+export async function updateCartLineAction(lineId, quantity) {
+  if (typeof lineId !== 'string' || lineId.trim() === '') {
+    throw new Error('Invalid cart line ID');
+  }
+
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    throw new Error('Quantity must be a positive integer');
+  }
+  const cookieStore = await cookies();
+  const cartId = cookieStore.get('shopify_cart_id')?.value;
+
+  if (!cartId) {
+    throw new Error('No cart found');
+  }
+  const cart = await updateCartLine(cartId, lineId, quantity);
   revalidatePath('/cart');
   return cart;
 }

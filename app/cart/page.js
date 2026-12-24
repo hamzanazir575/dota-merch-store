@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { getCartById } from '../_lib/shopify';
 import Price from '../components/Price';
-import { removeCartLineAction } from '../_lib/actions';
+import { removeCartLineAction, updateCartLineAction } from '../_lib/actions';
 
 export default async function CartPage() {
   const cookieStore = await cookies();
@@ -46,6 +46,35 @@ export default async function CartPage() {
                   <h2>{line.merchandise.product.title}</h2>
                   <p>Size: {line.merchandise.title}</p>
                   <p>Quantity: {line.quantity}</p>
+                  <form
+                    action={updateCartLineAction.bind(
+                      null,
+                      line.id,
+                      line.quantity + 1,
+                    )}
+                  >
+                    <button
+                      type="submit"
+                      className="font-bold border border-gray-300 py-1 px-8 cursor-pointer bg-gray-900 text-white rounded-lg"
+                    >
+                      +
+                    </button>
+                  </form>
+                  <form
+                    action={updateCartLineAction.bind(
+                      null,
+                      line.id,
+                      line.quantity - 1,
+                    )}
+                  >
+                    <button
+                      type="submit"
+                      disabled={line.quantity === 1}
+                      className="font-bold border border-gray-300 py-1 px-8 cursor-pointer bg-gray-900 text-white rounded-lg disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      -
+                    </button>
+                  </form>
                   <p className="text-sm text-gray-500">Unit price</p>
                   <Price
                     amount={line.merchandise.price.amount}
